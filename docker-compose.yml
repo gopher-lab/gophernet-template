@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+  # Main GopherNet operator service
+  gophernet-operator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ${GOPHERNET_NAME:-gophernet}-operator
+    restart: unless-stopped
+    environment:
+      # GopherNet Configuration
+      - GOPHERNET_NAME=${GOPHERNET_NAME:-my-gophernet}
+      - GOPHERNET_TYPE=${GOPHERNET_TYPE:-data}
+      - OPERATOR_ADDRESS=${OPERATOR_ADDRESS}
+      
+      # Service Configuration
+      - SERVICE_PORT=${SERVICE_PORT:-8080}
+      
+      # Optional: Override config file location
+      - CONFIG_PATH=${CONFIG_PATH:-/app/config.yml}
+    
+    ports:
+      # HTTP API, Dashboard & Health checks
+      - "${SERVICE_PORT:-8080}:${SERVICE_PORT:-8080}"
+      # Prometheus metrics (optional)
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    
+    volumes:
+      # Configuration
+      - ./config.yml:/app/config.yml:ro
+      
+      # Data persistence
+      - gophernet-data:/app/data
+      
+      # Logs
+      - ./logs:/app/logs
+    
+    networks:
+      - gophernet
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${SERVICE_PORT:-8080}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Optional: Monitoring with Grafana
+  # Uncomment to enable monitoring dashboard
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: ${GOPHERNET_NAME:-gophernet}-grafana
+  #   restart: unless-stopped
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+  #     - GF_INSTALL_PLUGINS=redis-datasource
+  #   volumes:
+  #     - grafana-data:/var/lib/grafana
+  #     - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+  #     - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+  #   networks:
+  #     - gophernet
+  #   depends_on:
+  #     - gophernet-operator
+
+  # Optional: Redis cache for high-performance data providers
+  # Uncomment if your GopherNet needs caching
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: ${GOPHERNET_NAME:-gophernet}-redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+  #   networks:
+  #     - gophernet
+  #   command: redis-server --appendonly yes
+
+  # Optional: PostgreSQL database for application GopherNets
+  # Uncomment if your GopherNet needs a database
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: ${GOPHERNET_NAME:-gophernet}-db
+  #   restart: unless-stopped
+  #   environment:
+  #     - POSTGRES_DB=${DB_NAME:-gophernet}
+  #     - POSTGRES_USER=${DB_USER:-gophernet}
+  #     - POSTGRES_PASSWORD=${DB_PASSWORD:-changeme}
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+  #   networks:
+  #     - gophernet
+
+volumes:
+  gophernet-data:
+    driver: local
+  # grafana-data:
+  #   driver: local
+  # redis-data:
+  #   driver: local
+  # postgres-data:
+  #   driver: local
+
+networks:
+  gophernet:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.30.0.0/16

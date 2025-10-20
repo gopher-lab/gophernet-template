@@ -1,0 +1,70 @@
+# Example GopherNet Configuration
+# Copy this to config.yml and customize for your GopherNet
+
+# ═══════════════════════════════════════════════════════════
+# BASIC CONFIGURATION (Required)
+# ═══════════════════════════════════════════════════════════
+
+gophernet_name: "example-data-provider"  # Your unique GopherNet name
+gophernet_type: "data"                   # "data" or "application"
+description: "Example TEE-verified data collection GopherNet"
+
+# Your operator details (receives emissions after governance approval)
+operator_address: "gopher1abc123def456..."  # YOUR ADDRESS HERE
+operator_key_name: "operator"               # Key name in gopherd keyring
+
+# ═══════════════════════════════════════════════════════════
+# SERVICE SETTINGS
+# ═══════════════════════════════════════════════════════════
+
+service_endpoint: "https://api.example-gophernet.com"
+service_port: 8080
+
+# ═══════════════════════════════════════════════════════════
+# GOVERNANCE
+# ═══════════════════════════════════════════════════════════
+
+# Update these after submitting your proposal
+requested_weight: "0.00"      # Your requested emission %
+proposal_id: ""               # Your governance proposal ID
+emission_status: "pending"    # pending, approved, active
+
+# Community engagement
+dashboard_public: true
+share_metrics: true
+discord_handle: "@example"
+
+# ═══════════════════════════════════════════════════════════
+# CHAIN CONNECTION
+# ═══════════════════════════════════════════════════════════
+
+# Mainnet (default)
+chain_rpc: "https://rpc.gopher.ai:26657"
+chain_id: "gopher-mainnet"
+
+# Testnet (uncomment to use)
+# chain_rpc: "https://testnet-rpc.gopher.ai:26657"
+# chain_id: "gopher-testnet-1"
+
+# ═══════════════════════════════════════════════════════════
+# OPTIONAL FEATURES
+# ═══════════════════════════════════════════════════════════
+
+# Enable TEE attestation (for data providers)
+tee_enabled: false
+
+# Enable Prometheus metrics
+prometheus_port: 9090
+
+# Performance settings
+max_workers: 10
+
+# Public metrics display
+public_metrics:
+  show_revenue: true
+  show_users: true
+  show_volume: true
+  show_uptime: true
+
+# Logging
+log_level: "info"
